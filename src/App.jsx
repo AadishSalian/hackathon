@@ -7,6 +7,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import HeistBoard from './components/HeistBoard'
+import ResourceBadge from './components/ResourceBadge'
 import { HACKATHON_CONFIG as C } from './config/hackathonData'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -91,25 +92,59 @@ function Cursor() {
   return <div ref={r} className="cursor" />
 }
 
-/* ---------- loader ---------- */
+/* ---------- loader (GTA 6 police chase) ---------- */
 function Loader({ onDone }) {
   const [p, setP] = useState(0)
   const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)])
   useEffect(() => {
-    const files = ['hero.webp', 'char_a.webp', 'char_b.webp', 'palm_left.webp', 'palm_right.webp', 'sticker_24hrs.webp']
+    const files = ['car.webp', 'hero.webp', 'char_a.webp', 'char_b.webp', 'palm_left.webp', 'palm_right.webp', 'sticker_24hrs.webp', 'vault.webp']
     let n = 0, done = false
-    const finish = () => { if (!done) { done = true; setP(100); setTimeout(onDone, 450) } }
+    const start = Date.now()
+    const finish = () => {
+      if (done) return
+      done = true
+      setP(100)
+      const wait = Math.max(450, 950 - (Date.now() - start))
+      setTimeout(onDone, wait)
+    }
     const hit = () => { n++; setP(Math.round((n / files.length) * 100)); if (n === files.length) finish() }
     files.forEach((f) => { const i = new Image(); i.onload = i.onerror = hit; i.src = IMG(f) })
     const safety = setTimeout(finish, 7000)
     return () => clearTimeout(safety)
   }, [])
+  const stars = Math.min(5, Math.max(1, Math.ceil((p / 100) * 5)))
   return (
-    <div className="loader">
-      <h1>{C.name}</h1>
+    <div className="loader" role="status" aria-label="Loading Leonida assets">
+      <div className="siren-wash" aria-hidden="true" />
+      <div className="loader-hud">
+        <span className="mono vcpd"><i />VCPD DISPATCH // PURSUIT IN PROGRESS</span>
+        <div className="wanted" aria-label={`Wanted level ${stars} of 5`}>
+          {[1, 2, 3, 4, 5].map((s) => <b key={s} className={s <= stars ? 'on' : ''}>★</b>)}
+        </div>
+      </div>
+      <h1 className="grad">{C.name}</h1>
+      <div className="chase-lane" aria-hidden="true">
+        <div className="chase-road" />
+        <div className="cop-unit">
+          <div className="cop-beam" />
+          <svg viewBox="0 0 180 68" className="cop-svg">
+            <rect x="74" y="8" width="16" height="7" rx="2" className="siren-r" />
+            <rect x="90" y="8" width="16" height="7" rx="2" className="siren-b" />
+            <path d="M18 42 L34 22 L114 18 L148 30 L172 34 L174 52 L12 52 Z" fill="#181c2b" stroke="#8aa4ff" strokeWidth="2" />
+            <path d="M46 24 L108 21 L128 31 L42 32 Z" fill="#324670" />
+            <rect x="66" y="34" width="44" height="14" fill="#eef4ff" />
+            <circle cx="44" cy="52" r="12" fill="#090a0f" stroke="#9fb4ff" strokeWidth="3" />
+            <circle cx="138" cy="52" r="12" fill="#090a0f" stroke="#9fb4ff" strokeWidth="3" />
+          </svg>
+        </div>
+        <div className="getaway">
+          <div className="tail-glow" />
+          <img src={IMG('car.webp')} alt="" className="chase-car" />
+        </div>
+      </div>
       <div className="bar"><i style={{ width: p + '%' }} /></div>
-      <div className="lrow"><span>LOADING LEONIDA</span><b>{p}%</b></div>
-      <p>{tip}</p>
+      <div className="lrow"><span>LOADING LEONIDA ASSETS</span><b>{p}%</b></div>
+      <p className="loader-tip">{tip}</p>
     </div>
   )
 }
@@ -147,8 +182,8 @@ function Hero() {
         <p className="mono">{C.tagline}</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
           <Link className="btn" href={C.registrationUrl}>JOIN THE HEIST →</Link>
-          <Link className="btn" href="/submit" style={{ background: '#fff', color: '#12101A' }}>
-            SUBMIT PPT →
+          <Link className="btn" href="/dashboard" style={{ background: '#fff', color: '#12101A' }}>
+            TEAM DASHBOARD →
           </Link>
         </div>
       </div>
@@ -313,9 +348,13 @@ function Register() {
       <h2 className="huge">JOIN<br />THE HEIST</h2>
       <p className="mono">{C.displayDate} · {C.cityName}</p>
       <button className="btn big-btn" onClick={go}>REGISTER NOW →</button>
-      <Link className="mono" href="/submit" style={{ textDecoration: 'underline', fontWeight: 700 }}>
-        ALREADY REGISTERED? LEADER LOGIN &amp; PPT UPLOAD →
+      <Link className="mono" href="/dashboard" style={{ textDecoration: 'underline', fontWeight: 700 }}>
+        ALREADY REGISTERED? OPEN TEAM DASHBOARD &amp; UPLOAD PPT →
       </Link>
+      <div className="res-strip">
+        <ResourceBadge label="HACKATHON BROCHURE" url={C.resources?.brochureUrl} />
+        <ResourceBadge label="PPT TEMPLATE" url={C.resources?.pptTemplateUrl} />
+      </div>
       {stamp && <div className="stamp" onClick={() => setStamp(false)}><b>MISSION<br />PASSED</b><span>RESPECT +</span></div>}
     </section>
   )

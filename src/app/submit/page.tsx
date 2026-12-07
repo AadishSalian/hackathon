@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import ResourceBadge from '@/components/ResourceBadge';
 import { HACKATHON_CONFIG as C } from '@/config/hackathonData';
 
 interface TeamInfo {
@@ -22,6 +23,7 @@ interface MemberInfo {
 }
 
 interface SubmissionInfo {
+  registration_id?: string;
   project_title: string;
   file_name: string;
   file_size: number;
@@ -160,18 +162,18 @@ export default function SubmitPage() {
           <Link href="/register" className="mono reg-link-pill">
             NEW REGISTRATION
           </Link>
-          <span className="mono reg-badge">PHASE 02 // LEADER PORTAL & PPT</span>
+          <span className="mono reg-badge">TEAM DASHBOARD // PPT SUBMISSION</span>
         </div>
       </header>
 
       <section className="reg-shell">
         <div className="reg-head">
           <p className="mono tag">OPERATION: DECK DROP</p>
-          <h1 className="big">TEAM PORTAL</h1>
+          <h1 className="big">TEAM DASHBOARD</h1>
           <p className="reg-sub">
-            Team leaders sign in with their registered email and unique team code to view
-            squad details and upload or replace their hackathon pitch deck (.ppt, .pptx, .pdf,
-            max 25 MB).
+            Only teams that have completed 3-member registration can upload a PPT. Sign in as
+            Team Leader with your registered email and unique team code to manage your squad
+            and upload or replace your deck (.ppt, .pptx, .pdf, max 25 MB).
           </p>
         </div>
 
@@ -275,9 +277,17 @@ export default function SubmitPage() {
                 {portal.submission ? 'REPLACE PITCH DECK' : 'UPLOAD PITCH DECK'}
               </legend>
 
+              <div className="res-strip" style={{ margin: '0.75rem 0 1rem', justifyContent: 'flex-start' }}>
+                <ResourceBadge label="PPT TEMPLATE" url={C.resources?.pptTemplateUrl} />
+                <ResourceBadge label="HACKATHON BROCHURE" url={C.resources?.brochureUrl} />
+              </div>
+
               {portal.submission && (
                 <div className="reg-sub-box">
-                  <span className="mono">CURRENT SUBMISSION</span>
+                  <span className="mono">
+                    CURRENT SUBMISSION · LINKED TO TEAM ID{' '}
+                    {portal.submission.registration_id ?? portal.team.registration_id}
+                  </span>
                   <p>
                     <b>{portal.submission.project_title}</b> — {portal.submission.file_name} (
                     {formatBytes(portal.submission.file_size)}) · Updated{' '}
@@ -323,13 +333,19 @@ export default function SubmitPage() {
               )}
 
               <div style={{ marginTop: '1.2rem' }}>
-                <button type="submit" className="btn big-btn reg-submit" disabled={uploadBusy}>
-                  {uploadBusy
-                    ? 'UPLOADING DECK...'
-                    : portal.submission
-                      ? 'REPLACE PITCH DECK →'
-                      : 'UPLOAD PITCH DECK →'}
-                </button>
+                {portal.members.length === 3 ? (
+                  <button type="submit" className="btn big-btn reg-submit" disabled={uploadBusy}>
+                    {uploadBusy
+                      ? 'UPLOADING DECK...'
+                      : portal.submission
+                        ? 'REPLACE PITCH DECK →'
+                        : 'UPLOAD PITCH DECK →'}
+                  </button>
+                ) : (
+                  <div className="reg-alert" role="alert">
+                    Complete 3-member team registration before uploading a PPT.
+                  </div>
+                )}
               </div>
             </form>
           </div>

@@ -27,11 +27,33 @@ section{position:relative}
 .star.on{opacity:1;color:#FFD36B}
 .banner{position:fixed;left:18px;bottom:22px;z-index:80;font-family:var(--font-anton),sans-serif;font-size:clamp(1.2rem,3vw,2.2rem);text-transform:uppercase;color:#fff;background:var(--ink);padding:.3em .8em;border-left:6px solid var(--pink);opacity:0;pointer-events:none}
 
-/* loader */
-.loader{position:fixed;inset:0;z-index:200;background:var(--sun);display:flex;flex-direction:column;justify-content:center;gap:1rem;padding:8vw;color:var(--ink)}
-.loader h1{font-family:var(--font-anton),sans-serif;font-weight:400;font-size:clamp(3rem,12vw,10rem);line-height:.9;text-transform:uppercase}
-.bar{height:10px;background:rgba(0,0,0,.2)}.bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
-.lrow{display:flex;justify-content:space-between;font-family:var(--font-mono),monospace;font-weight:700}
+/* loader (GTA 6 police chase) */
+.loader{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 25%,#1f1436,#090811 72%);display:flex;flex-direction:column;justify-content:center;gap:1rem;padding:6vw 8vw;color:var(--cream);overflow:hidden}
+.siren-wash{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 20% 35%,rgba(255,34,68,.28),transparent 42%),radial-gradient(circle at 80% 35%,rgba(34,120,255,.28),transparent 42%);animation:siren 1s steps(2,end) infinite}
+.loader-hud{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
+.vcpd{display:inline-flex;align-items:center;gap:.55rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:.35rem .75rem;color:#cfe0ff}
+.vcpd i{width:9px;height:9px;border-radius:50%;background:#ff2448;animation:siren-dot .5s steps(2,end) infinite}
+.wanted{display:flex;gap:6px;font-size:1.35rem}.wanted b{color:rgba(255,255,255,.2);transition:color .25s}.wanted b.on{color:#FFD36B;text-shadow:0 0 12px rgba(255,211,107,.7)}
+.loader h1{position:relative;z-index:2;font-family:var(--font-anton),sans-serif;font-weight:400;font-size:clamp(2.8rem,10vw,8.5rem);line-height:.9;text-transform:uppercase}
+.chase-lane{position:relative;z-index:2;height:clamp(115px,18vw,175px);border-top:2px solid rgba(255,255,255,.12);border-bottom:3px solid var(--pink);background:linear-gradient(to bottom,rgba(18,16,32,.4),rgba(10,9,18,.95));overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;padding:0 4% 18px}
+.chase-road{position:absolute;left:0;right:0;bottom:10px;height:5px;background:repeating-linear-gradient(90deg,#FFD36B 0 38px,transparent 38px 76px);animation:road .45s linear infinite}
+.cop-unit{position:relative;width:clamp(120px,19vw,210px);animation:bounce .35s ease-in-out infinite alternate}
+.cop-beam{position:absolute;left:85%;bottom:14px;width:190px;height:48px;background:linear-gradient(90deg,rgba(210,230,255,.42),transparent);clip-path:polygon(0 45%,100% 0,100% 100%,0 65%);pointer-events:none}
+.cop-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.7))}
+.siren-r{fill:#ff2448;animation:flash-r .42s steps(2,end) infinite}.siren-b{fill:#2484ff;animation:flash-b .42s steps(2,end) infinite}
+.getaway{position:relative;width:clamp(140px,22vw,250px);animation:bounce .32s ease-in-out infinite alternate-reverse}
+.tail-glow{position:absolute;left:-28px;bottom:22%;width:44px;height:14px;background:radial-gradient(circle,rgba(255,46,147,.9),transparent 72%);filter:blur(4px)}
+.chase-car{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(255,79,139,.35))}
+.bar{position:relative;z-index:2;height:10px;background:rgba(255,255,255,.15)}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff2448,var(--pink),#2484ff);transition:width .25s}
+.lrow{position:relative;z-index:2;display:flex;justify-content:space-between;font-family:var(--font-mono),monospace;font-weight:700}
+.loader-tip{position:relative;z-index:2;opacity:.75;font-size:.92rem}
+@keyframes siren{0%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes siren-dot{0%{background:#ff2448;box-shadow:0 0 12px #ff2448}50%{background:#2484ff;box-shadow:0 0 12px #2484ff}}
+@keyframes flash-r{0%{opacity:1}50%{opacity:.25}}
+@keyframes flash-b{0%{opacity:.25}50%{opacity:1}}
+@keyframes road{to{transform:translateX(-76px)}}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.siren-wash,.vcpd i,.chase-road,.cop-unit,.getaway,.siren-r,.siren-b{animation:none}}
 
 /* hero */
 .hero{height:100vh;min-height:680px;overflow:hidden;background:var(--ink)}
@@ -281,3 +303,6 @@ img{height:auto}
 .reg-btn-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
 .reg-sub-box{background:#f4ede2;border-left:4px solid var(--teal);padding:.85rem 1rem;margin:.75rem 0 1rem;display:flex;flex-direction:column;gap:.25rem}
 .reg-success{background:#e3f9ec;border:2px solid #0a7a44;color:#06301b;padding:.85rem 1rem;font-weight:600;width:100%}
+.res-strip{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
+.res-pill{display:inline-flex;align-items:center;padding:.55rem 1rem;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+.res-soon{background:#ece3d5;color:rgba(18,16,26,.65);border-style:dashed;box-shadow:none;cursor:not-allowed}

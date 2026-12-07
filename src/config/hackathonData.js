@@ -27,6 +27,12 @@ export const HACKATHON_CONFIG = {
   // [REGISTRATION URL] - Target link for the main CTA button
   registrationUrl: "/register",
 
+  // [RESOURCES] - Add file paths (e.g. "/docs/brochure.pdf") or URLs when provided
+  resources: {
+    brochureUrl: "",
+    pptTemplateUrl: "",
+  },
+
   // Mission Brief / About section content
   about: {
     title: "THE HEIST",
