@@ -25,7 +25,7 @@ export const HACKATHON_CONFIG = {
   displayDate: "NOVEMBER 20 - 22, 2026",
 
   // [REGISTRATION URL] - Target link for the main CTA button
-  registrationUrl: "https://example.com/register",
+  registrationUrl: "/register",
 
   // Mission Brief / About section content
   about: {

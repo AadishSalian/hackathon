@@ -1,4 +1,8 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -7,8 +11,6 @@ import { HACKATHON_CONFIG as C } from './config/hackathonData'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })   // stops pin jumps when mobile address bars hide
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.globalTimeline.timeScale(100)   // reveals become instant
 
 const IMG = (n) => `/img/${n}`
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
@@ -143,7 +145,12 @@ function Hero() {
       <img className="palm pr" src={IMG('palm_right.webp')} alt="" data-d="-46" />
       <div className="hero-copy">
         <p className="mono">{C.tagline}</p>
-        <a className="btn" href={C.registrationUrl} target="_blank" rel="noreferrer">JOIN THE HEIST →</a>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <Link className="btn" href={C.registrationUrl}>JOIN THE HEIST →</Link>
+          <Link className="btn" href="/submit" style={{ background: '#fff', color: '#12101A' }}>
+            SUBMIT PPT →
+          </Link>
+        </div>
       </div>
       <div className="ticket" data-d="16">
         <small>ENTRY PASS · NO. 0001</small>
@@ -298,13 +305,17 @@ function Faq() {
 }
 
 function Register() {
+  const router = useRouter()
   const [stamp, setStamp] = useState(false)
-  const go = () => { setStamp(true); setTimeout(() => window.open(C.registrationUrl, '_blank'), 1100) }
+  const go = () => { setStamp(true); setTimeout(() => router.push(C.registrationUrl), 1100) }
   return (
     <section id="register" className="register">
       <h2 className="huge">JOIN<br />THE HEIST</h2>
       <p className="mono">{C.displayDate} · {C.cityName}</p>
       <button className="btn big-btn" onClick={go}>REGISTER NOW →</button>
+      <Link className="mono" href="/submit" style={{ textDecoration: 'underline', fontWeight: 700 }}>
+        ALREADY REGISTERED? LEADER LOGIN &amp; PPT UPLOAD →
+      </Link>
       {stamp && <div className="stamp" onClick={() => setStamp(false)}><b>MISSION<br />PASSED</b><span>RESPECT +</span></div>}
     </section>
   )
@@ -325,6 +336,8 @@ export default function App() {
   const lenisRef = useRef()
 
   useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.globalTimeline.timeScale(100)   // reveals become instant
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const lenis = new Lenis({ lerp: reduce ? 1 : 0.1 })
     lenis.stop()
