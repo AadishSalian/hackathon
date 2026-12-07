@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import gsap from 'gsap'
@@ -92,59 +92,103 @@ function Cursor() {
   return <div ref={r} className="cursor" />
 }
 
-/* ---------- loader (GTA 6 police chase) ---------- */
-function Loader({ onDone }) {
+/* ---------- loader (3D GTA 6 police pursuit) ---------- */
+function Loader({ exiting, onDone }) {
   const [p, setP] = useState(0)
-  const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)])
+  const [tip, setTip] = useState(TIPS[0])
+
   useEffect(() => {
+    setTip(TIPS[Math.floor(Math.random() * TIPS.length)])
     const files = ['car.webp', 'hero.webp', 'char_a.webp', 'char_b.webp', 'palm_left.webp', 'palm_right.webp', 'sticker_24hrs.webp', 'vault.webp']
-    let n = 0, done = false
+    let active = true, n = 0, done = false
     const start = Date.now()
+    let finishTimer = null
+
     const finish = () => {
-      if (done) return
+      if (!active || done) return
       done = true
       setP(100)
-      const wait = Math.max(450, 950 - (Date.now() - start))
-      setTimeout(onDone, wait)
+      // Keep the 3D police cruiser on screen until assets finish & pursuit entry completes
+      const wait = Math.max(450, 2100 - (Date.now() - start))
+      finishTimer = setTimeout(() => { if (active) onDone() }, wait)
     }
-    const hit = () => { n++; setP(Math.round((n / files.length) * 100)); if (n === files.length) finish() }
-    files.forEach((f) => { const i = new Image(); i.onload = i.onerror = hit; i.src = IMG(f) })
+
+    const hit = () => {
+      if (!active) return
+      n++
+      setP(Math.round((n / files.length) * 100))
+      if (n >= files.length) finish()
+    }
+
+    files.forEach((f) => {
+      const i = new Image()
+      i.onload = i.onerror = hit
+      i.src = IMG(f)
+      if (i.complete) hit()
+    })
+
     const safety = setTimeout(finish, 7000)
-    return () => clearTimeout(safety)
-  }, [])
+    return () => {
+      active = false
+      clearTimeout(safety)
+      if (finishTimer) clearTimeout(finishTimer)
+    }
+  }, [onDone])
+
   const stars = Math.min(5, Math.max(1, Math.ceil((p / 100) * 5)))
   return (
-    <div className="loader" role="status" aria-label="Loading Leonida assets">
+    <div className={`loader ${exiting ? 'exit' : ''}`} role="status" aria-label="Loading Leonida assets">
       <div className="siren-wash" aria-hidden="true" />
       <div className="loader-hud">
-        <span className="mono vcpd"><i />VCPD DISPATCH // PURSUIT IN PROGRESS</span>
+        <span className="mono vcpd"><i />VCPD INTERCEPTOR // HOT PURSUIT</span>
         <div className="wanted" aria-label={`Wanted level ${stars} of 5`}>
           {[1, 2, 3, 4, 5].map((s) => <b key={s} className={s <= stars ? 'on' : ''}>★</b>)}
         </div>
       </div>
-      <h1 className="grad">{C.name}</h1>
-      <div className="chase-lane" aria-hidden="true">
-        <div className="chase-road" />
-        <div className="cop-unit">
-          <div className="cop-beam" />
-          <svg viewBox="0 0 180 68" className="cop-svg">
-            <rect x="74" y="8" width="16" height="7" rx="2" className="siren-r" />
-            <rect x="90" y="8" width="16" height="7" rx="2" className="siren-b" />
-            <path d="M18 42 L34 22 L114 18 L148 30 L172 34 L174 52 L12 52 Z" fill="#181c2b" stroke="#8aa4ff" strokeWidth="2" />
-            <path d="M46 24 L108 21 L128 31 L42 32 Z" fill="#324670" />
-            <rect x="66" y="34" width="44" height="14" fill="#eef4ff" />
-            <circle cx="44" cy="52" r="12" fill="#090a0f" stroke="#9fb4ff" strokeWidth="3" />
-            <circle cx="138" cy="52" r="12" fill="#090a0f" stroke="#9fb4ff" strokeWidth="3" />
+
+      <div className="chase-stage" aria-hidden="true">
+        <div className="road-3d"><div className="road-dashes" /></div>
+
+        <div className="mustang-wrap">
+          <div className="road-shadow" />
+          <svg viewBox="0 0 260 118" className="mustang-svg">
+            <ellipse cx="130" cy="100" rx="108" ry="12" fill="rgba(0,0,0,0.65)" />
+            <path d="M22 72 L38 48 L92 26 L168 24 L214 44 L244 52 L248 78 L18 82 Z" fill="#1b1329" stroke="#ff4f8b" strokeWidth="2.5" />
+            <path d="M88 30 L162 28 L194 46 L76 48 Z" fill="#2f2448" />
+            <path d="M24 54 L46 46 L42 64 L20 66 Z" fill="#ff2e63" />
+            <rect x="24" y="54" width="6" height="11" rx="1.5" fill="#ff9a3c" />
+            <rect x="33" y="52" width="6" height="12" rx="1.5" fill="#ff2448" />
+            <rect x="42" y="50" width="6" height="12" rx="1.5" fill="#ff2448" />
+            <path d="M210 42 L246 38 L240 46 L206 46 Z" fill="#ff4f8b" />
+            <circle cx="72" cy="84" r="18" fill="#090811" stroke="#ffd36b" strokeWidth="3.5" />
+            <circle cx="196" cy="82" r="17" fill="#090811" stroke="#ffd36b" strokeWidth="3.5" />
+          </svg>
+          <div className="tail-streak" />
+        </div>
+
+        <div className="cop-wrap">
+          <div className="cop-headlight" />
+          <svg viewBox="0 0 240 116" className="cop-svg">
+            <ellipse cx="120" cy="98" rx="98" ry="11" fill="rgba(0,0,0,0.7)" />
+            <rect x="96" y="14" width="20" height="8" rx="2" className="siren-r" />
+            <rect x="118" y="14" width="20" height="8" rx="2" className="siren-b" />
+            <path d="M20 72 L36 46 L82 26 L154 24 L196 42 L226 52 L224 78 L16 78 Z" fill="#14192b" stroke="#7ea2ff" strokeWidth="2.5" />
+            <path d="M80 29 L148 28 L178 44 L72 45 Z" fill="#2c3e68" />
+            <path d="M82 48 L154 47 L160 72 L76 72 Z" fill="#f3f6ff" />
+            <polygon points="118,52 126,57 122,67 114,67 110,57" fill="#ffd36b" />
+            <rect x="14" y="60" width="12" height="14" rx="2" fill="#0b0d17" stroke="#9db6ff" strokeWidth="2" />
+            <circle cx="62" cy="80" r="16" fill="#080910" stroke="#9fb4ff" strokeWidth="3.5" />
+            <circle cx="178" cy="79" r="16" fill="#080910" stroke="#9fb4ff" strokeWidth="3.5" />
           </svg>
         </div>
-        <div className="getaway">
-          <div className="tail-glow" />
-          <img src={IMG('car.webp')} alt="" className="chase-car" />
-        </div>
       </div>
-      <div className="bar"><i style={{ width: p + '%' }} /></div>
-      <div className="lrow"><span>LOADING LEONIDA ASSETS</span><b>{p}%</b></div>
-      <p className="loader-tip">{tip}</p>
+
+      <div className="loader-foot">
+        <h1 className="grad">{C.name}</h1>
+        <div className="bar"><i style={{ width: p + '%' }} /></div>
+        <div className="lrow"><span>LOADING LEONIDA ASSETS</span><b>{p}%</b></div>
+        <p className="loader-tip">{tip}</p>
+      </div>
     </div>
   )
 }
@@ -372,7 +416,15 @@ function Footer() {
 /* ---------- app ---------- */
 export default function App() {
   const [ready, setReady] = useState(false)
+  const [loaderGone, setLoaderGone] = useState(false)
   const lenisRef = useRef()
+  const handleLoaderDone = useCallback(() => setReady(true), [])
+
+  useEffect(() => {
+    if (!ready) return
+    const t = setTimeout(() => setLoaderGone(true), 1250)
+    return () => clearTimeout(t)
+  }, [ready])
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
@@ -423,28 +475,30 @@ export default function App() {
 
   return (
     <>
-      {!ready && <Loader onDone={() => setReady(true)} />}
+      {!loaderGone && <Loader exiting={ready} onDone={handleLoaderDone} />}
       <div className="grain" />
       <Cursor />
-      <div className="hud">
+      <div className={`hud ${ready ? 'visible' : ''}`}>
         <div className="money">${C.prizes.grandTotal.replace('$', '')}</div>
         <div className="stars">{[0, 1, 2, 3, 4].map((i) => <i key={i} className="star">★</i>)}</div>
       </div>
       <div className="banner" />
-      <main>
-        <Hero />
-        <Marquee className="mq" items={['BUILD', '★', 'BREAK', '$', 'FIX', '★', 'SHIP', '$', 'PITCH', '★', 'REPEAT', '$']} />
-        <About />
-        <Tracks />
-        <Timeline />
-        <HeistBoard />
-        <Prizes />
-        <Crew />
-        <Feed />
-        <Faq />
-        <Register />
-      </main>
-      <Footer />
+      <div className={`app-shell ${ready ? 'visible' : ''}`}>
+        <main>
+          <Hero />
+          <Marquee className="mq" items={['BUILD', '★', 'BREAK', '$', 'FIX', '★', 'SHIP', '$', 'PITCH', '★', 'REPEAT', '$']} />
+          <About />
+          <Tracks />
+          <Timeline />
+          <HeistBoard />
+          <Prizes />
+          <Crew />
+          <Feed />
+          <Faq />
+          <Register />
+        </main>
+        <Footer />
+      </div>
     </>
   )
 }
