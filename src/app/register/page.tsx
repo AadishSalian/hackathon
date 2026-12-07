@@ -119,8 +119,8 @@ export default function RegisterPage() {
           ← BACK TO {C.name}
         </Link>
         <div className="reg-top-links">
-          <Link href="/submit" className="mono reg-link-pill">
-            LEADER LOGIN / UPLOAD PPT
+          <Link href="/dashboard" className="mono reg-link-pill">
+            TEAM DASHBOARD / UPLOAD PPT
           </Link>
           <span className="mono reg-badge">PHASE 01 // CREW REGISTRATION (3 OPERATIVES)</span>
         </div>
@@ -188,8 +188,8 @@ export default function RegisterPage() {
 
             <div className="reg-pass-actions">
               <div className="reg-btn-row">
-                <Link href={`/submit?code=${receipt.registrationId}`} className="btn">
-                  LEADER PORTAL / UPLOAD PPT →
+                <Link href="/dashboard" className="btn">
+                  OPEN TEAM DASHBOARD &amp; UPLOAD PPT →
                 </Link>
                 <Link href="/" className="btn reg-copy">
                   RETURN TO BRIEFING

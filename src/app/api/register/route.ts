@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ratelimit';
 import { processRegistration } from '@/lib/register';
+import { sessionCookieOptions } from '@/lib/session';
 
 export async function POST(request: Request) {
   let rawBody: unknown;
@@ -12,8 +13,17 @@ export async function POST(request: Request) {
 
   const ip = getClientIp(request.headers);
   const result = await processRegistration(rawBody, ip);
-  return NextResponse.json(result.body, {
+  const response = NextResponse.json(result.body, {
     status: result.status,
     headers: result.headers,
   });
+
+  if (result.status === 201 && result.sessionToken) {
+    response.cookies.set({
+      ...sessionCookieOptions(),
+      value: result.sessionToken,
+    });
+  }
+
+  return response;
 }

@@ -130,10 +130,12 @@ test('processRegistration retries ID collision and returns 201 with registration
     verifyTurnstile: async () => ({ success: true, errorCodes: [] }),
     getSupabase: () => fakeSupabase as never,
     createId: () => ids.shift() ?? 'VH26-CCCCCC',
+    createToken: () => 'signed-session-token',
   });
 
   assert.equal(calls, 2);
   assert.equal(res.status, 201);
+  assert.equal(res.sessionToken, 'signed-session-token');
   assert.equal(res.body.registrationId, 'VH26-BBBBBB');
   assert.equal(res.body.createdAt, '2026-12-07T15:00:00.000Z');
   assert.equal(res.body.membersCount, 3);

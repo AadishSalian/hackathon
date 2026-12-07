@@ -84,7 +84,7 @@ export async function loadTeamPortalData(
         .order('role', { ascending: true }),
       supabase
         .from('submissions')
-        .select('project_title, file_name, file_size, mime_type, storage_path, uploaded_at, updated_at')
+        .select('registration_id, project_title, file_name, file_size, mime_type, storage_path, uploaded_at, updated_at')
         .eq('team_id', teamId)
         .maybeSingle(),
     ]);
@@ -217,13 +217,38 @@ export async function processSubmission(
     }
 
     const supabase = getSupabase();
+
+    // Verify registration is complete (team exists + all 3 members stored) before accepting PPT
+    const [{ data: team, error: teamErr }, { count: memberCount, error: countErr }] =
+      await Promise.all([
+        supabase
+          .from('teams')
+          .select('id, registration_id')
+          .eq('id', session.teamId)
+          .maybeSingle(),
+        supabase
+          .from('team_members')
+          .select('id', { count: 'exact', head: true })
+          .eq('team_id', session.teamId),
+      ]);
+
+    if (teamErr || countErr) {
+      return { status: 500, body: { error: 'Failed to verify team registration status.' } };
+    }
+    if (!team || team.registration_id !== session.registrationId || (memberCount ?? 0) !== 3) {
+      return {
+        status: 403,
+        body: { error: 'Complete 3-member team registration before uploading a PPT.' },
+      };
+    }
+
     const { data: existing } = await supabase
       .from('submissions')
       .select('storage_path')
-      .eq('team_id', session.teamId)
+      .eq('team_id', team.id)
       .maybeSingle();
 
-    const storagePath = `${session.registrationId}/deck.${detected.ext}`;
+    const storagePath = `${team.registration_id}/deck.${detected.ext}`;
     const { error: uploadErr } = await supabase.storage
       .from(SUBMISSIONS_BUCKET)
       .upload(storagePath, input.bytes, {
@@ -242,7 +267,8 @@ export async function processSubmission(
       .from('submissions')
       .upsert(
         {
-          team_id: session.teamId,
+          team_id: team.id,
+          registration_id: team.registration_id,
           project_title: titleRes.data,
           file_name: cleanFileName,
           file_size: input.bytes.byteLength,
@@ -252,7 +278,7 @@ export async function processSubmission(
         },
         { onConflict: 'team_id' },
       )
-      .select('project_title, file_name, file_size, mime_type, storage_path, uploaded_at, updated_at')
+      .select('registration_id, project_title, file_name, file_size, mime_type, storage_path, uploaded_at, updated_at')
       .single();
 
     if (dbErr) {

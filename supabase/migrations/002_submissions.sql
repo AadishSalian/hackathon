@@ -21,6 +21,7 @@ ON CONFLICT (id) DO UPDATE SET
 CREATE TABLE IF NOT EXISTS public.submissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   team_id uuid NOT NULL UNIQUE REFERENCES public.teams(id) ON DELETE CASCADE,
+  registration_id text NOT NULL UNIQUE REFERENCES public.teams(registration_id) ON UPDATE CASCADE ON DELETE CASCADE,
   project_title text NOT NULL,
   file_name text NOT NULL,
   file_size bigint NOT NULL CHECK (file_size > 0 AND file_size <= 26214400),

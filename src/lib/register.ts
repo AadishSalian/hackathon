@@ -1,4 +1,5 @@
 import { checkRegisterRateLimit } from './ratelimit';
+import { createSessionToken } from './session';
 import { getSupabaseAdmin } from './supabase';
 import { ConfigError, verifyTurnstileToken } from './turnstile';
 import { generateRegistrationId, registrationSchema } from './validation';
@@ -8,11 +9,13 @@ export interface RegisterDeps {
   verifyTurnstile?: typeof verifyTurnstileToken;
   getSupabase?: typeof getSupabaseAdmin;
   createId?: typeof generateRegistrationId;
+  createToken?: typeof createSessionToken;
 }
 
 export interface RegisterResult {
   status: number;
   headers?: Record<string, string>;
+  sessionToken?: string;
   body: Record<string, unknown>;
 }
 
@@ -25,6 +28,7 @@ export async function processRegistration(
   const verifyTurnstile = deps.verifyTurnstile ?? verifyTurnstileToken;
   const getSupabase = deps.getSupabase ?? getSupabaseAdmin;
   const createId = deps.createId ?? generateRegistrationId;
+  const createToken = deps.createToken ?? createSessionToken;
 
   try {
     const rate = await checkRateLimit(ip);
@@ -74,10 +78,22 @@ export async function processRegistration(
 
       if (!error) {
         const row = Array.isArray(data) ? data[0] : data;
+        const resolvedRegId = row?.registration_id ?? registrationId;
+        const leader = members.find((m) => m.role === 'leader');
+        const sessionToken =
+          row?.team_uuid && leader
+            ? createToken({
+                teamId: row.team_uuid,
+                registrationId: resolvedRegId,
+                leaderEmail: leader.email,
+              })
+            : undefined;
+
         return {
           status: 201,
+          sessionToken,
           body: {
-            registrationId: row?.registration_id ?? registrationId,
+            registrationId: resolvedRegId,
             teamName,
             trackId,
             createdAt: row?.created_at ?? new Date().toISOString(),

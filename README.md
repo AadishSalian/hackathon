@@ -16,6 +16,7 @@ Next.js (App Router + TypeScript) landing site, 3-member squad registration, lea
 3. Run the SQL migrations in your Supabase SQL Editor in order:
    - `supabase/migrations/001_registrations.sql`
    - `supabase/migrations/002_submissions.sql`
+   - `supabase/migrations/003_link_submission_registration_id.sql`
 4. Start the dev server:
    ```bash
    npm run dev        # http://localhost:3000
@@ -25,7 +26,7 @@ Next.js (App Router + TypeScript) landing site, 3-member squad registration, lea
 
 - `/` — Hackathon landing page (`src/App.jsx`, configured via `src/config/hackathonData.js`)
 - `/register` — 3-member team registration (1 Team Leader + 2 Participants, college name, optional IEEE Membership ID, Cloudflare Turnstile check). Issues a unique `VH26-XXXXXX` team code and creation timestamp.
-- `/submit` — Team Leader login (`email` + unique team code) and pitch deck upload/replacement (`.ppt`, `.pptx`, `.pdf`, max 25 MB, validated by magic bytes and stored in Supabase Storage + `public.submissions`).
+- `/dashboard` (also `/submit`) — Team Dashboard & PPT upload (only available after completing 3-member registration; Team Leader login via `email` + unique team code, uploads `.ppt`/`.pptx`/`.pdf` up to 25 MB linked to `registration_id` in Supabase).
 - `POST /api/register` — Rate-limited (`5 / 10m` per IP), Turnstile-verified, atomic team + 3-member insert via `create_team_registration`.
 - `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout` — Signed `HttpOnly` leader session cookie (`vh26_session`).
 - `POST /api/submit` — Authenticated leader PPT upload/replacement (`10 / 10m` per IP). Note: on serverless hosts with smaller request-body caps (e.g. Vercel's 4.5 MB limit), large decks up to 25 MB would need direct signed-URL uploads.
